@@ -36,7 +36,7 @@ var CATS=[['🗡️ Items','pngs/items'],['🧱 Blocks','pngs/blocks'],['👾 Mo
 var allFiles=[];
 function esc(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 async function list(path){
-  var r=await fetch('https://api.github.com/repos/IsmCodeMka/Minecraft-Arcane/contents/'+path+'?ref=main');
+  var r=await fetch('./files.json');if(!r.ok)return[];var all=await r.json();return all.filter(function(f){return f.indexOf(path+'/')===0;});
   if(!r.ok)return[];var j=await r.json();if(!Array.isArray(j))return[];
   var out=[];
   for(var i=0;i<j.length;i++){var it=j[i];if(it.type==='dir'){out=out.concat(await list(it.path));}else if(it.name!=='.gitkeep'){out.push(it.path);}}
