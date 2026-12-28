@@ -16,28 +16,65 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101a10;color:#f2f7ee}
 header{padding:32px 20px 16px;text-align:center;background:linear-gradient(#2e5b2e,#101a10)}
-h1{margin:0;font-size:2.2rem;letter-spacing:.02em}.sub{opacity:.9}
-main{max-width:900px;margin:auto;padding:16px}
+h1{margin:0;font-size:2.2rem}main{max-width:900px;margin:auto;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 .card{background:#1c2b1c;border:2px solid #3f6b3f;border-radius:16px;padding:20px}
-.card h2{margin:0 0 8px}.btn{display:inline-block;margin:6px 6px 0 0;padding:12px 16px;border-radius:10px;background:#57a639;color:#fff;text-decoration:none;font-weight:700}
-.btn.alt{background:#334155}.note{background:#17251a;border-radius:16px;padding:20px;margin-top:20px;line-height:1.5}
-footer{text-align:center;opacity:.8;padding:24px}
+.btn{display:inline-block;margin:6px 6px 0 0;padding:12px 16px;border-radius:10px;background:#57a639;color:#fff;border:0;text-decoration:none;font-weight:700;font-size:1rem;cursor:pointer}
+.file{display:flex;align-items:center;gap:10px;margin:10px 0;word-break:break-all}.file img{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;background:#0b120b;border-radius:8px}
+.soon{opacity:.85}.note{background:#17251a;border-radius:16px;padding:20px;margin-top:20px;line-height:1.5}footer{text-align:center;opacity:.8;padding:24px}
 </style>
 </head>
 <body>
-<header><h1>⛏️ Minecraft Arcane</h1><p class="sub">Custom Minecraft PNGs and textures to download</p>
-<a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/archive/refs/heads/main.zip">⬇️ Download everything (ZIP)</a></header>
-<main><section class="grid">
-<div class="card"><h2>🗡️ Items</h2><p>Item PNGs</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/pngs/items">Browse / Download</a></div>
-<div class="card"><h2>🧱 Blocks</h2><p>Block PNGs</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/pngs/blocks">Browse / Download</a></div>
-<div class="card"><h2>👾 Mobs</h2><p>Mob PNGs</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/pngs/mobs">Browse / Download</a></div>
-<div class="card"><h2>🍀 Lucky Blocks</h2><p>Lucky block PNGs</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/pngs/lucky-blocks">Browse / Download</a></div>
-<div class="card"><h2>🎒 Pack Icons</h2><p>Pack icon PNGs</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/pngs/pack-icons">Browse / Download</a></div>
-<div class="card"><h2>🎨 Textures</h2><p>Textures</p><a class="btn" href="https://github.com/IsmCodeMka/Minecraft-Arcane/tree/main/textures">Browse / Download</a></div>
-</section>
+<header><h1>⛏️ Minecraft Arcane</h1><p>Custom Minecraft PNGs and textures to download</p>
+<button class="btn" id="zipBtn">⬇️ Download everything (ZIP)</button><p id="status"></p></header>
+<main><section class="grid" id="grid"></section>
 <section class="note"><h2>📱 Add to Home Screen (iPhone Safari)</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Minecraft Arcane will open like an app.</li></ol>
-<p>On Android Chrome: tap ⋮ menu, then <b>Add to Home screen</b> / <b>Install app</b>.</p></section>
-</main><footer><a style="color:#9be15d" href="https://github.com/IsmCodeMka/Minecraft-Arcane">GitHub repository</a></footer>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+<p>On Android Chrome: tap ⋮ menu, then <b>Add to Home screen</b> / <b>Install app</b>.</p></section></main>
+<footer>Minecraft Arcane</footer>
+<script>
+var CATS=[['🗡️ Items','pngs/items'],['🧱 Blocks','pngs/blocks'],['👾 Mobs','pngs/mobs'],['🍀 Lucky Blocks','pngs/lucky-blocks'],['🎒 Pack Icons','pngs/pack-icons'],['🎨 Textures','textures']];
+var allFiles=[];
+function esc(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+async function list(path){
+  var r=await fetch('https://api.github.com/repos/IsmCodeMka/Minecraft-Arcane/contents/'+path+'?ref=main');
+  if(!r.ok)return[];var j=await r.json();if(!Array.isArray(j))return[];
+  var out=[];
+  for(var i=0;i<j.length;i++){var it=j[i];if(it.type==='dir'){out=out.concat(await list(it.path));}else if(it.name!=='.gitkeep'){out.push(it.path);}}
+  return out;
+}
+async function render(){
+  var grid=document.getElementById('grid');
+  for(var c=0;c<CATS.length;c++){
+    var name=CATS[c][0],path=CATS[c][1];
+    var card=document.createElement('div');card.className='card';card.id=path.replace(/\//g,'-');
+    card.innerHTML='<h2>'+name+'</h2><p class="soon">Loading…</p>';grid.appendChild(card);
+    var files=[];try{files=await list(path);}catch(e){}
+    allFiles=allFiles.concat(files);
+    if(!files.length){card.innerHTML='<h2>'+name+'</h2><p class="soon">Coming soon — no files here yet.</p>';continue;}
+    var h='<h2>'+name+'</h2>';
+    files.forEach(function(f){var fn=f.split('/').pop();var url='./'+f.split('/').map(encodeURIComponent).join('/');
+      h+='<div class="file">'+(/\.png$/i.test(fn)?'<img src="'+url+'" alt="">':'')+'<span>'+esc(fn)+'</span></div><a class="btn" href="'+url+'" download="'+esc(fn)+'">⬇️ Download</a>';});
+    card.innerHTML=h;
+  }
+}
+var CRC=null;function crc32(buf){if(!CRC){CRC=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0;}}var crc=0xFFFFFFFF;for(var i=0;i<buf.length;i++)crc=CRC[(crc^buf[i])&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0;}
+async function makeZip(){
+  var st=document.getElementById('status');
+  if(!allFiles.length){st.textContent='Coming soon — no downloadable files yet.';return;}
+  st.textContent='Preparing ZIP…';var enc=new TextEncoder(),parts=[],central=[],offset=0;
+  for(var i=0;i<allFiles.length;i++){var f=allFiles[i];var url='./'+f.split('/').map(encodeURIComponent).join('/');
+    var data=new Uint8Array(await (await fetch(url)).arrayBuffer());var name=enc.encode(f);var crc=crc32(data);
+    var h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    var ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint32(16,crc,true);ch.setUint32(20,data.length,true);ch.setUint32(24,data.length,true);ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);offset+=30+name.length+data.length;}
+  var cdSize=central.reduce(function(a,b){return a+b.length;},0);
+  var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,allFiles.length,true);end.setUint16(10,allFiles.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,offset,true);
+  var blob=new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Minecraft-Arcane.zip';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);st.textContent='ZIP download started.';
+}
+document.getElementById('zipBtn').addEventListener('click',makeZip);
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
 </body></html>
