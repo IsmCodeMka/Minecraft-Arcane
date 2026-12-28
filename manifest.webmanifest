@@ -1,0 +1,11 @@
+{
+  "name": "Minecraft Arcane",
+  "short_name": "MC Arcane",
+  "description": "Custom Minecraft PNGs and textures to download",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#101a10",
+  "theme_color": "#1a2e1a",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
