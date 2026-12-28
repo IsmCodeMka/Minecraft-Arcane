@@ -25,14 +25,14 @@ h1{margin:0;font-size:2.2rem}main{max-width:900px;margin:auto;padding:16px}
 </style>
 </head>
 <body>
-<header><h1>⛏️ Minecraft Arcane</h1><p>Custom Minecraft PNGs and textures to download</p>
+<header><h1>⛏️ Minecraft Arcane v1.1</h1><p>Custom Minecraft PNGs and textures to download</p>
 <button class="btn" id="zipBtn">⬇️ Download everything (ZIP)</button><p id="status"></p></header>
 <main><section class="grid" id="grid"></section>
 <section class="note"><h2>📱 Add to Home Screen (iPhone Safari)</h2><ol><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>. Minecraft Arcane will open like an app.</li></ol>
 <p>On Android Chrome: tap ⋮ menu, then <b>Add to Home screen</b> / <b>Install app</b>.</p></section></main>
 <footer>Minecraft Arcane</footer>
 <script>
-var CATS=[['🗡️ Items','pngs/items'],['🧱 Blocks','pngs/blocks'],['👾 Mobs','pngs/mobs'],['🍀 Lucky Blocks','pngs/lucky-blocks'],['🎒 Pack Icons','pngs/pack-icons'],['🎨 Textures','textures']];
+var CATS=[['🗡️ Items','pngs/items'],['🧱 Blocks','pngs/blocks'],['👾 Mobs','pngs/mobs'],['🍀 Lucky Blocks','pngs/lucky-blocks'],['🎒 Pack Icons','pngs/pack-icons'],['⛏️ Tools','pngs/tools'],['🛡️ Armor','pngs/armor'],['🍎 Food','pngs/food'],['💎 Ores','pngs/ores'],['🎨 Textures','textures']];
 var allFiles=[];
 function esc(s){return s.replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 async function list(path){
