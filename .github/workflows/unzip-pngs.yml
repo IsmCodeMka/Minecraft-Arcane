@@ -1,0 +1,34 @@
+name: Unzip PNGs v1.1
+on:
+  push:
+    paths:
+      - minecraft-arcane-pngs-v11.zip
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract PNGs
+        run: |
+          mkdir -p _extract
+          unzip -o minecraft-arcane-pngs-v11.zip -d _extract
+          find _extract -type f -name '*.png' | sort
+          echo "Extracted PNG count: $(find _extract -type f -name '*.png' | wc -l)"
+          PNGDIR=$(find _extract -type d -name pngs | head -n 1)
+          if [ -z "$PNGDIR" ]; then echo "No pngs folder found"; exit 1; fi
+          SRC=$(dirname "$PNGDIR")
+          mkdir -p pngs textures
+          cp -r "$SRC/pngs/." pngs/
+          if [ -d "$SRC/textures" ]; then cp -r "$SRC/textures/." textures/; fi
+          rm -rf _extract minecraft-arcane-pngs-v11.zip .github/workflows/unzip-pngs.yml
+          echo "Total PNG count: $(find pngs textures -type f -name '*.png' | wc -l)"
+          for d in pngs/items pngs/blocks pngs/mobs pngs/lucky-blocks pngs/pack-icons pngs/tools pngs/armor pngs/food pngs/ores textures; do echo "$d: $(find $d -type f -name '*.png' 2>/dev/null | wc -l)"; done
+      - name: Commit PNGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Minecraft Arcane v1.1 PNGs (149 new)"
+          git push
